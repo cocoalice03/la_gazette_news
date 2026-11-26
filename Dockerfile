@@ -17,6 +17,11 @@ RUN pip install .
 
 FROM build AS test
 ARG TORCH_VERSION
+# hdbscan (dépendance de BERTopic) n'a pas de wheel pour toutes les architectures
+# (par exemple ARM, Mac à puce Apple) : pip le compile, il faut donc un compilateur C.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/*
 RUN pip install --index-url https://download.pytorch.org/whl/cpu "torch==${TORCH_VERSION}" \
     && pip install ".[dev,themes]"
 COPY sources.csv ./
@@ -38,6 +43,12 @@ ENTRYPOINT ["python", "-m", "gazette.collecteur"]
 FROM apache/airflow:${AIRFLOW_VERSION}-python3.12 AS airflow
 ARG AIRFLOW_VERSION
 ARG TORCH_VERSION
+# Compilateur C pour hdbscan (voir l'étape test), installé en root puis retour à airflow.
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/*
+USER airflow
 RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
     "torch==${TORCH_VERSION}"
 COPY --chown=airflow:0 pyproject.toml /opt/gazette/
