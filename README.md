@@ -6,7 +6,7 @@ Chaque matin, un pipeline lit les flux RSS de la presse quotidienne régionale (
 
 ## Prérequis
 
-Git et Docker (avec Docker Compose v2), 4 Go de mémoire pour Docker. Sous Windows, lancer les scripts depuis Git Bash ou WSL.
+Git et Docker (avec Docker Compose v2), 6 Go de mémoire pour Docker. Le premier regroupement télécharge le modèle d'embedding (environ 470 Mo). Sous Windows, lancer les scripts depuis Git Bash ou WSL.
 
 ## Lancer le projet
 
@@ -23,10 +23,13 @@ Le DAG `collecte_flux` lit alors toutes les sources actives toutes les 30 minute
 |---|---|
 | Suivre les exécutions | http://localhost:8080 |
 | Voir l'état des sources | `bin/etat` |
+| Voir les thèmes du jour | `bin/themes --afficher` |
+| Lancer un regroupement sans attendre | `bin/themes` |
+| Suivre les runs de regroupement | MLflow, http://localhost:5001 |
 | Lancer un passage sans attendre | `docker compose run --rm collecte` |
 | Tout arrêter | `docker compose down` |
 
-Le fonctionnement de la collecte (politesse, reprise, mise en sommeil, journaux) est décrit dans [docs/exploitation.md](docs/exploitation.md), les champs stockés dans [docs/donnees.md](docs/donnees.md).
+Le fonctionnement de la collecte (politesse, reprise, mise en sommeil, journaux) est décrit dans [docs/exploitation.md](docs/exploitation.md), les champs stockés dans [docs/donnees.md](docs/donnees.md). Le regroupement par thèmes et le suivi des runs sont décrits dans [docs/mlops.md](docs/mlops.md).
 
 ## Tester
 
@@ -51,11 +54,13 @@ ruff check . && ruff format --check . && pytest
 | Chemin | Contenu |
 |---|---|
 | `src/gazette/` | Code du pipeline : `collecte.py` (lecture d'un flux), `collecteur.py` (passage sur toutes les sources), `stockage.py` (articles bruts), `depot.py` (état des sources), `migrations/` (SQL versionné) |
-| `dags/` | DAG Airflow |
+| `src/gazette/` (TD 5) | `embeddings.py` (vecteurs et cache), `themes.py` (BERTopic), `regroupement.py` (un run tracé), `suivi.py` (MLflow), `depot_themes.py`, `comparaison.py` |
+| `config/clustering.yaml` | Paramètres du regroupement |
+| `dags/` | DAG Airflow : `collecte_flux`, `themes_du_jour` |
 | `tests/` | Tests et flux enregistrés (`fixtures/`) |
 | `docs/` | Cadrage, CI/CD, données, exploitation, qualité |
 | `infra/` | Description de l'infrastructure |
-| `bin/` | `dev`, `test`, `etat` |
+| `bin/` | `dev`, `test`, `etat`, `themes`, `themes-comparer` |
 | `.github/workflows/ci.yml` | Lint, tests, construction et publication de l'image |
 
 ## Image

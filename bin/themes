@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# Un run de regroupement tout de suite (ou --afficher pour voir les thèmes du jour).
+set -eu
+cd "$(dirname "$0")/.."
+docker compose exec airflow-scheduler python -m gazette.regroupement "$@"

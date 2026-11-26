@@ -39,6 +39,7 @@ def test_migrations_appliquees_une_seule_fois(connexion):
         "002_passages",
         "003_articles_propres",
         "004_rejets",
+        "005_themes",
     ]
     assert migrations.appliquer(connexion) == []
 

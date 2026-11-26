@@ -6,3 +6,5 @@ mkdir -p data/articles_bruts
 docker compose up --build --detach --wait "$@"
 echo "Airflow : http://localhost:8080 (DAG collecte_flux, toutes les 30 min)"
 echo "État des sources : bin/etat"
+echo "MLflow (runs de regroupement) : http://localhost:5001"
+echo "Thèmes du jour : bin/themes --afficher"

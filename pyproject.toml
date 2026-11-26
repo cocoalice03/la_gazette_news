@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "la-gazette"
-version = "0.2.0"
+version = "0.3.0"
 description = "Pipeline quotidien de lecture de la presse PQR et PQN"
 requires-python = ">=3.12"
 dependencies = [
@@ -18,6 +18,16 @@ dependencies = [
 dev = [
     "pytest==8.3.3",
     "ruff==0.6.9",
+]
+# Regroupement par thèmes (TD 5). torch s'installe avant, en version CPU (voir Dockerfile).
+themes = [
+    "bertopic==0.17.0",
+    "hdbscan==0.8.40",
+    "mlflow-skinny==3.1.0",
+    "pyyaml==6.0.2",
+    "scikit-learn==1.5.2",
+    "sentence-transformers==4.1.0",
+    "umap-learn==0.5.7",
 ]
 
 [tool.setuptools.packages.find]
@@ -35,4 +45,7 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-filterwarnings = ["ignore::DeprecationWarning:feedparser.*"]
+filterwarnings = [
+    "ignore::DeprecationWarning:feedparser.*",
+    "ignore::FutureWarning",
+]

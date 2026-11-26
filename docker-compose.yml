@@ -12,6 +12,9 @@ x-airflow: &airflow
     <<: *gazette-env
     GAZETTE_SOURCES: /opt/gazette/sources.csv
     GAZETTE_ARTICLES_BRUTS: /opt/gazette/data/articles_bruts
+    GAZETTE_CONFIG_THEMES: /opt/gazette/config/clustering.yaml
+    MLFLOW_TRACKING_URI: http://mlflow:5000
+    HF_HOME: /opt/gazette/modeles
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/airflow
     AIRFLOW__CORE__LOAD_EXAMPLES: "false"
@@ -24,9 +27,13 @@ x-airflow: &airflow
   volumes:
     - ./dags:/opt/airflow/dags:ro
     - ./data:/opt/gazette/data
+    - ./config:/opt/gazette/config:ro
     - airflow-logs:/opt/airflow/logs
+    - modeles-hf:/opt/gazette/modeles
   depends_on: &airflow-depends
     postgres:
+      condition: service_healthy
+    mlflow:
       condition: service_healthy
     airflow-init:
       condition: service_completed_successfully
@@ -45,6 +52,31 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.1.0
+    restart: unless-stopped
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --backend-store-uri=sqlite:////mlflow/mlflow.db
+      - --artifacts-destination=/mlflow/artifacts
+    ports:
+      - "127.0.0.1:5001:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
 
   airflow-init:
     <<: *airflow
@@ -128,3 +160,5 @@ services:
 volumes:
   postgres-data:
   airflow-logs:
+  mlflow-data:
+  modeles-hf:

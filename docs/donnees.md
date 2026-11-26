@@ -1,6 +1,6 @@
 # Dictionnaire de données
 
-Début du dictionnaire, posé au TD 3 avec la collecte. Il s'enrichira au TD 4 (`articles_propres`) puis avec les thèmes.
+Début du dictionnaire, posé au TD 3 avec la collecte. Il s'enrichit au TD 4 (`articles_propres`) et au TD 5 (les thèmes, voir la fin du document).
 
 ## Périmètre
 
@@ -65,6 +65,60 @@ Migration `002_passages.sql`. Une ligne par source et par passage : c'est l'hist
 ## Table `schema_migrations`
 
 Versions appliquées (`001_sources`, `002_passages`...) et leur date. Une migration ne s'applique qu'une fois ; un verrou consultatif PostgreSQL empêche deux applications simultanées.
+
+## Thèmes (TD 5)
+
+Migration `005_themes.sql`. Le fonctionnement est décrit dans [mlops.md](mlops.md).
+
+### Table `embeddings` : le cache des vecteurs
+
+| Colonne | Type | Description |
+|---|---|---|
+| `article_id` | text | `articles_propres.id`. Le vecteur est supprimé avec l'article (rétention) |
+| `modele` | text | Modèle d'embedding (avec sa révision si elle est figée). Changer de modèle revectorise tout |
+| `empreinte_texte` | text | 16 premiers caractères du SHA-256 du texte vectorisé (titre + extrait). Si le texte change, l'article est revectorisé |
+| `vecteur` | real[] | Vecteur normalisé (384 nombres pour le modèle actuel) |
+| `calcule_le` | timestamptz | Date du calcul |
+
+Clé primaire : (`article_id`, `modele`).
+
+### Table `runs` : un run de regroupement
+
+| Colonne | Type | Description |
+|---|---|---|
+| `run_id` | text, clé primaire | Identifiant du run MLflow : le même dans MLflow et en base |
+| `lance_le` | timestamptz | Date d'enregistrement |
+| `fenetre_debut`, `fenetre_fin` | timestamptz | Fenêtre des articles regroupés ]début, fin] |
+| `nb_articles` | integer | Articles de la fenêtre |
+| `empreinte_entree` | text | Hash des `id` et des textes des articles : mêmes données, même empreinte |
+| `modele` | text | Modèle d'embedding |
+| `parametres` | jsonb | Paramètres de `config/clustering.yaml`, à plat (`{"umap.graine": 42, ...}`) |
+| `metriques` | jsonb | `nb_themes`, `taille_mediane`, `taille_max`, `part_bruit`, `silhouette`, `embeddings_calcules`, `embeddings_reutilises`, `duree_s` |
+
+### Table `themes`
+
+| Colonne | Type | Description |
+|---|---|---|
+| `id` | bigserial | Identifiant |
+| `run_id` | text | Run qui a produit le thème |
+| `numero` | integer | Numéro du thème dans le run (0 = le plus gros) |
+| `nom` | text | Les 3 premiers mots-clés (« tempête · austen · vents ») |
+| `mots_cles` | text[] | Mots les plus discriminants du thème (c-TF-IDF) |
+| `taille` | integer | Nombre d'articles |
+
+### Table `articles_themes`
+
+| Colonne | Type | Description |
+|---|---|---|
+| `run_id` | text | Run |
+| `article_id` | text | Article de la fenêtre |
+| `theme_id` | bigint ou null | `themes.id`, null si l'article est isolé (bruit) |
+
+Chaque article de la fenêtre a une ligne. Traçabilité : d'un thème, on remonte à ses articles propres (`articles_themes.article_id` = `articles_propres.id`), puis à l'item brut (`brut_id`), au passage de collecte (`passage_id`) et à la source (`source_id`).
+
+### Vue `themes_du_jour`
+
+Les thèmes du run le plus récent (`fenetre_fin` la plus tardive), avec son `run_id` et sa fenêtre.
 
 ## Requêtes utiles
 

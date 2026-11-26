@@ -1,4 +1,5 @@
 ARG AIRFLOW_VERSION=3.2.2
+ARG TORCH_VERSION=2.7.1
 
 FROM python:3.12-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -15,8 +16,11 @@ COPY src ./src
 RUN pip install .
 
 FROM build AS test
-RUN pip install ".[dev]"
+ARG TORCH_VERSION
+RUN pip install --index-url https://download.pytorch.org/whl/cpu "torch==${TORCH_VERSION}" \
+    && pip install ".[dev,themes]"
 COPY sources.csv ./
+COPY config ./config
 COPY dags ./dags
 COPY tests ./tests
 CMD ["sh", "-c", "ruff check . && ruff format --check . && pytest"]
@@ -33,8 +37,14 @@ ENTRYPOINT ["python", "-m", "gazette.collecteur"]
 
 FROM apache/airflow:${AIRFLOW_VERSION}-python3.12 AS airflow
 ARG AIRFLOW_VERSION
+ARG TORCH_VERSION
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
+    "torch==${TORCH_VERSION}"
 COPY --chown=airflow:0 pyproject.toml /opt/gazette/
 COPY --chown=airflow:0 src /opt/gazette/src
-RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" /opt/gazette
+RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" "/opt/gazette[themes]" \
+    && mkdir -p /opt/gazette/modeles \
+    && chmod g+rwx /opt/gazette/modeles
 COPY --chown=airflow:0 sources.csv /opt/gazette/
+COPY --chown=airflow:0 config /opt/gazette/config
 COPY --chown=airflow:0 dags /opt/airflow/dags

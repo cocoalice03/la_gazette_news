@@ -1,0 +1,49 @@
+# Paramètres du regroupement par thèmes (TD 5).
+# Aucun réglage n'est écrit dans le code : tout est ici, et chaque run MLflow
+# enregistre ces valeurs et une copie de ce fichier.
+
+# Fenêtre d'articles : les articles propres publiés dans les N dernières heures.
+fenetre_heures: 24
+
+# En dessous de ce nombre d'articles, on ne regroupe pas : le run est ignoré.
+minimum_articles: 30
+
+# Vectorisation : titre + extrait -> un vecteur (SentenceTransformers).
+embeddings:
+  # Modèle multilingue léger (384 dimensions), il comprend le français et tourne sur CPU.
+  modele: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  # Commit du modèle sur Hugging Face. null = dernière version : à figer pour la reproductibilité.
+  revision: null
+  # Nombre de textes encodés à la fois.
+  taille_lot: 64
+
+# Réduction de dimension avant le regroupement (UMAP, utilisé par BERTopic).
+umap:
+  # Nombre de voisins regardés : petit = petits thèmes précis, grand = thèmes larges.
+  n_neighbors: 15
+  # Dimensions gardées (384 -> 5).
+  n_components: 5
+  min_dist: 0.0
+  # Graine aléatoire : même graine + mêmes données = mêmes thèmes.
+  graine: 42
+
+# Regroupement (HDBSCAN, utilisé par BERTopic) : il trouve seul le nombre de thèmes
+# et laisse de côté les articles isolés (le bruit).
+hdbscan:
+  # Un thème contient au moins N articles.
+  taille_min_theme: 5
+  # Plus grand = plus prudent, donc plus d'articles classés en bruit.
+  echantillons_min: 3
+  # eom : des thèmes de tailles variées ; leaf : des thèmes plus petits et plus nombreux.
+  selection: eom
+
+# Nommage des thèmes par mots-clés (c-TF-IDF de BERTopic, sans LLM).
+nommage:
+  # Mots-clés gardés par thème.
+  nb_mots_cles: 8
+  # Mots-clés repris dans le nom du thème.
+  nb_mots_nom: 3
+  # 1 = mots seuls ; 2 = aussi les paires de mots (« réforme retraites »).
+  ngram_max: 2
+  # Un mot doit apparaître dans au moins N thèmes pour être compté.
+  min_df: 1

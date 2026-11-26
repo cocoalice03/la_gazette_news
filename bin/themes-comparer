@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# Étape 1 du TD 5 : K-Means, HDBSCAN et BERTopic sur la même fenêtre d'articles.
+set -eu
+cd "$(dirname "$0")/.."
+docker compose exec airflow-scheduler python -m gazette.comparaison "$@"

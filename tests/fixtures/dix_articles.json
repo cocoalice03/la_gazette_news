@@ -1,0 +1,12 @@
+[
+  {"id": "a01", "source": "Le Monde", "titre": "Tempête Austen : la Bretagne en vigilance orange vents violents", "resume": "Des rafales jusqu'à 130 km/h sont attendues sur les côtes bretonnes jeudi soir.", "publie_le": "2026-10-22T06:10:00+00:00"},
+  {"id": "a02", "source": "Sud Ouest", "titre": "Tempête Austen : rafales et coupures d'électricité en Gironde", "resume": "Plusieurs milliers de foyers privés d'électricité après le passage de la tempête.", "publie_le": "2026-10-22T07:45:00+00:00"},
+  {"id": "a03", "source": "Libération", "titre": "La tempête Austen frappe la façade atlantique", "resume": "Vents violents, arbres arrachés et trains supprimés sur la façade atlantique.", "publie_le": "2026-10-22T08:20:00+00:00"},
+  {"id": "a04", "source": "La Dépêche du Midi", "titre": "Austen : vigilance orange levée en Occitanie", "resume": null, "publie_le": "2026-10-22T12:05:00+00:00"},
+  {"id": "a05", "source": "Le Monde", "titre": "Manifestations du 17 octobre : le préfet interdit les rassemblements à Lyon", "resume": "La préfecture du Rhône interdit toute manifestation dans le centre-ville.", "publie_le": "2026-10-22T09:00:00+00:00"},
+  {"id": "a06", "source": "Libération", "titre": "Mouvement social : des manifestations interdites à Paris, Lyon et Rouen", "resume": "Les syndicats dénoncent des interdictions de manifester.", "publie_le": "2026-10-22T10:30:00+00:00"},
+  {"id": "a07", "source": "Le Figaro", "titre": "Mobilisation sociale : 20 % de forces de l'ordre en plus", "resume": "Le ministère de l'Intérieur renforce les effectifs avant les manifestations.", "publie_le": "2026-10-22T11:15:00+00:00"},
+  {"id": "a08", "source": "Libération", "titre": "43 % des Français à découvert à la fin du mois", "resume": "Une étude bancaire montre la hausse du découvert chez les ménages.", "publie_le": "2026-10-22T05:50:00+00:00"},
+  {"id": "a09", "source": "Sud Ouest", "titre": "Pouvoir d'achat : de plus en plus de ménages à découvert", "resume": "Le découvert bancaire touche désormais 43 % des Français.", "publie_le": "2026-10-22T13:40:00+00:00"},
+  {"id": "a10", "source": "Le Figaro", "titre": "Banques : les frais de découvert dans le viseur", "resume": "Les associations de consommateurs réclament un plafonnement des frais.", "publie_le": "2026-10-22T14:25:00+00:00"}
+]
